@@ -120,6 +120,7 @@ export function AuthScreen({ supabase, configurationError }: AuthScreenProps) {
         <div className="tea-stamp"><span className="tea-stamp-line" />Private conversations, made simple</div>
       </aside>
       <section className="auth-main">
+        <div className="auth-credit">Mady by Lyly adel</div>
         <div className="mobile-auth-brand" data-testid="brand-tea-chat-mobile">
           <span className="brand-glyph"><Leaf size={18} strokeWidth={1.7} /></span>
           <span>tea chat</span>
@@ -165,7 +166,6 @@ export function AuthScreen({ supabase, configurationError }: AuthScreenProps) {
             </form>
           )}
           <p className="auth-footer">By continuing, you agree to keep the conversation kind.</p>
-          <a className="contact-creator" href="https://wa.link/4pvnkw" target="_blank" rel="noopener noreferrer" data-testid="link-contact-creator">Contact the creator</a>
         </div>
       </section>
     </main>
