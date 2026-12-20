@@ -152,8 +152,28 @@ router.post("/stream/token", async (req, res): Promise<void> => {
       : null;
 
   try {
+    // Upsert the authenticated Supabase user in Stream before returning a token.
+    // This guarantees the user exists before the client creates or queries channels.
+    const streamUser: Record<string, unknown> = { id: user.id, name };
+    if (image) streamUser.image = image;
+    const syncResponse = await streamApiRequest(
+      streamApiKey,
+      streamApiSecret,
+      "users",
+      {
+        method: "POST",
+        body: JSON.stringify({ users: { [user.id]: streamUser } }),
+      },
+    );
+    if (!syncResponse.ok) {
+      const detail = await syncResponse.text();
+      console.error("[api] Stream user sync failed", { status: syncResponse.status, detail });
+      res.status(502).json({ error: "Your chat account could not be initialized. Please try again." });
+      return;
+    }
+
     // Cloudflare Workers do not provide Node's https.Agent. Sign the
-    // Stream user JWT with Web Crypto; connectUser() on the client syncs the user.
+    // Stream user JWT with Web Crypto after the user has been synchronized.
     const response = GetStreamTokenResponse.parse({
       userId: user.id,
       name,
